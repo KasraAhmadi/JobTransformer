@@ -1,6 +1,21 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
-outputs/
-logs/
-*.log
+*.pyo
+
+# Virtualenvs (rebuild via each subproject's requirements.txt)
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Service-specific runtime/build artifacts
+/resume-service/logs/
+/resume-service/scratch/
+/resume-service/pdf-pipeline/node_modules/
+/resume-service/pdf-pipeline/work/
+/resume-service/pdf-pipeline/output/
+
+# Training run logs (the outputs/ checkpoints themselves ARE tracked, via Git LFS)
+/training/logs/

@@ -1,52 +1,42 @@
-# JobTransformer — Resume ↔ JD fit classifier
+# JobTransformer
 
-Fine-tunes **`Alibaba-NLP/gte-reranker-modernbert-base`** as a **cross-encoder
-3-class classifier**: `No Fit` / `Potential Fit` / `Good Fit`.
+Monorepo for the resume/JD job-matching pipeline: a fine-tuned classifier, the
+service that runs it, and the job-search operations tooling around it.
 
-- **Framing:** resume and JD are fed as a text *pair*, so the tokenizer inserts
-  the separator token → `[CLS] resume [SEP] jd [SEP]`. A single 3-way softmax
-  head sits on the pooled output.
-- **Input cleaning:** each raw `text` is sliced into just the JD span
-  (`For the given job description <<...>>`) and resume span (`resume: <<...>>`).
-  This also **removes the leaked answer** ("...The result is, <label>") that the
-  raw text ends with.
-- **Dataset:** [`facehuggerapoorv/resume-jd-match`](https://huggingface.co/datasets/facehuggerapoorv/resume-jd-match)
-  (train 6,240 / test 1,760). A 10% stratified slice of train is held out for
-  model selection; the **test split is used only for final evaluation**.
+## Layout
 
-## Run
+- **`training/`** — fine-tunes `Alibaba-NLP/gte-reranker-modernbert-base` as a
+  cross-encoder 3-class resume↔JD fit classifier (`No Fit` / `Potential Fit` /
+  `Good Fit`). Model weights under `training/outputs/` are tracked via Git LFS.
+  See `training/README.md`.
 
-```bash
-./run.sh          # setup venv → train → evaluate on test
-./run.sh eval     # evaluate only (reuse outputs/best)
-```
+  ```bash
+  cd training && ./run.sh
+  ```
 
-## Output
+- **`resume-service/`** — FastAPI service serving two models: the classifier
+  above (`CLASSIFIER_MODEL_DIR`) and a Qwen3.5 generator for resume/cover-letter
+  text generation, plus a PDF rendering pipeline. Runs as the `resume-service`
+  systemd unit (`resume-service/deploy/resume-service.service`).
 
-`evaluate.py` prints **F1 per label** and the **macro F1 average**, plus a full
-classification report and confusion matrix.
+  ```bash
+  cd resume-service
+  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+  sudo cp deploy/resume-service.service /etc/systemd/system/
+  sudo systemctl daemon-reload && sudo systemctl restart resume-service
+  ```
 
-## Tuning (env vars)
+- **`career-ops/`** — job-search operations CLI toolkit (application tracking,
+  scanning, tailoring, follow-ups). Runs via Docker Compose, not a systemd
+  service.
 
-| var        | default | note |
-|------------|---------|------|
-| `MAX_LEN`  | 1024    | token budget for resume+JD. Raise toward 8192 on a big GPU. |
-| `EPOCHS`   | 3       | |
-| `TRAIN_BS` | 8       | lower to 4 if MPS runs out of memory |
-| `GRAD_ACCUM` | 2     | effective batch = TRAIN_BS × GRAD_ACCUM |
-| `LR`       | 2e-5    | |
-| `USE_CLASS_WEIGHTS` | 1 | inverse-frequency weighted loss (No Fit dominates) |
-| `ATTN_IMPL`| sdpa    | set to `eager` if sdpa misbehaves on MPS |
+  ```bash
+  cd career-ops && docker compose up -d
+  docker compose exec career-ops bash
+  ```
 
-Example — bigger run on cloud GPU:
+## Git LFS
 
-```bash
-MAX_LEN=4096 TRAIN_BS=16 EPOCHS=4 ./run.sh
-```
-
-## Notes for MacBook (Apple Silicon)
-
-- Uses the **MPS** backend automatically; `PYTORCH_ENABLE_MPS_FALLBACK=1` lets any
-  unimplemented op fall back to CPU instead of crashing.
-- `MAX_LEN=1024` keeps a full run feasible on a laptop. Training time still runs
-  to a few hours — move to a GPU (just run the same `run.sh`) if it's too slow.
+Model weight files (`*.safetensors`, `*.bin`, `*.pt`, `*.pth`) are tracked via
+[Git LFS](https://git-lfs.com) — run `git lfs install` once after cloning, and
+make sure `git-lfs` is installed (`apt install git-lfs`) before `git clone`/`pull`.
