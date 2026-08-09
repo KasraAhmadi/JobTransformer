@@ -10,16 +10,21 @@ highlights the paragraphs each head weighted most in both documents.
 > confidence intervals, two results that contradicted the obvious metric, and a
 > bug found in the measurement code itself.
 
-Needs `training/phase5/runs/phase5_seed42/best.pt` (722 MB, gitignored) — see
-[`../docs/LARGE_FILES.md`](../docs/LARGE_FILES.md).
-
 ## Run it
 
-The existing `training/.venv` already contains PyTorch, Transformers, and the
-training dependencies. Install the small web/PDF additions once:
+**Step 0 — get the checkpoint.** It is 722 MB and not in git, so a fresh clone
+cannot start without it. Full instructions and troubleshooting in
+[`../docs/DOWNLOAD_MODEL.md`](../docs/DOWNLOAD_MODEL.md):
 
 ```bash
-cd /home/kasra_research/JobTransformer
+cd /path/to/JobTransformer
+bash docs/fetch_model.sh          # downloads + verifies the SHA-256
+```
+
+Then install the web/PDF extras (the existing `training/.venv` already has
+PyTorch and Transformers) and start the server:
+
+```bash
 training/.venv/bin/pip install -r playground/requirements.txt
 training/.venv/bin/uvicorn app:app --app-dir playground --host 0.0.0.0 --port 8010
 ```

@@ -112,22 +112,50 @@ Then, from the repo root:
 bash docs/upload_large_files.sh gdrive:JobTransformer
 ```
 
-Record the resulting share links in the table below so a fresh clone knows
-where to look.
+## Where they are now
 
-| artifact | link |
-| --- | --- |
-| `pairs.full.jsonl.gz` | _(fill in)_ |
-| `judge_results_score_only.fast.jsonl.gz` | _(fill in)_ |
-| `phase5 best.pt` | _(fill in)_ |
+Hosted on Google Drive, shared read-only by link.
+
+| artifact | Drive file id | link |
+| --- | --- | --- |
+| `pairs.full.jsonl.gz` | `1Qf6Z1tChgHsRMXfHkg-8Q5i6MGnCJjqB` | [open](https://drive.google.com/open?id=1Qf6Z1tChgHsRMXfHkg-8Q5i6MGnCJjqB) |
+| `judge_results_score_only.fast.jsonl.gz` | `1DY_NLN6jlY4ujMLOkxkYfe9ICyOtBwkW` | [open](https://drive.google.com/open?id=1DY_NLN6jlY4ujMLOkxkYfe9ICyOtBwkW) |
+| `phase5_best.pt` | `10fPdguZDHaxvukJSwXBN-tBjTAY0zIjX` | [open](https://drive.google.com/open?id=10fPdguZDHaxvukJSwXBN-tBjTAY0zIjX) |
+
+Phase 3 / phase 4 checkpoints and `pairs.ids.jsonl` are in the same Drive folder
+under `optional/`, unlinked because nothing needs them.
+
+**Do not fetch these with plain `wget`/`curl` on the share link.** Files over
+~100 MB return Google's virus-scan interstitial, which saves as a 2.4 KB HTML
+file with the right name. Use the script, or see
+[`DOWNLOAD_MODEL.md`](DOWNLOAD_MODEL.md) for the endpoint that works:
+
+```bash
+bash docs/fetch_model.sh          # checkpoint only, verified
+bash docs/fetch_model.sh --data   # + the two files needed to retrain
+bash docs/fetch_model.sh --check  # verify what is already on disk
+```
+
+## Re-uploading later
+
+If the set changes, re-upload with `docs/upload_large_files.sh` and update the
+table above. Note that rclone's shared Google client_id is being retired during
+2026 — when it stops working, create your own:
+<https://rclone.org/drive/#making-your-own-client-id>
 
 ## Restoring into a fresh clone
 
 ```bash
+bash docs/fetch_model.sh --data      # does all of this, with verification
+```
+
+Or with rclone, if you have the remote configured:
+
+```bash
 mkdir -p llm_judge/data_store/pairs training/phase5/runs/phase5_seed42
-rclone copy gdrive:JobTransformer/pairs.full.jsonl.gz                  llm_judge/data_store/pairs/
+rclone copy gdrive:JobTransformer/pairs.full.jsonl.gz                    llm_judge/data_store/pairs/
 rclone copy gdrive:JobTransformer/judge_results_score_only.fast.jsonl.gz llm_judge/data_store/pairs/
-rclone copy gdrive:JobTransformer/phase5_best.pt                       training/phase5/runs/phase5_seed42/
+rclone copy gdrive:JobTransformer/phase5_best.pt                         training/phase5/runs/phase5_seed42/
 mv training/phase5/runs/phase5_seed42/phase5_best.pt training/phase5/runs/phase5_seed42/best.pt
 sha256sum -c docs/SHA256SUMS.txt
 ```

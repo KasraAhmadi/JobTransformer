@@ -30,7 +30,8 @@ Qwen3.5-9B      →   ModernBERT cross-encoder  →   score + span highlights
 | [`training/docs/TRAINING.md`](training/docs/TRAINING.md) | data prep, the cold-start split, augmentation, the loss, hyperparameters, results |
 | [`training/docs/INTERPRETABILITY.md`](training/docs/INTERPRETABILITY.md) | the pooler collapse, its repair, and an honest read of faithfulness |
 | [`playground/tuning/REPORT.md`](playground/tuning/REPORT.md) | how the span-segmentation and ranking parameters were chosen by measurement |
-| [`docs/LARGE_FILES.md`](docs/LARGE_FILES.md) | what lives outside git, what you actually need, checksums |
+| [`docs/DOWNLOAD_MODEL.md`](docs/DOWNLOAD_MODEL.md) | **start here** — fetching the checkpoint before running the playground |
+| [`docs/LARGE_FILES.md`](docs/LARGE_FILES.md) | everything that lives outside git, with Drive links and checksums |
 
 ## Results
 
@@ -61,8 +62,17 @@ twice, in the same direction.
 
 ## Getting it running
 
-Nothing over a few MB is in git — no LFS, no quota. Fetch the checkpoint and the
-two judged-pair files per [`docs/LARGE_FILES.md`](docs/LARGE_FILES.md), then:
+Nothing over a few MB is in git — no LFS, no quota. The checkpoint and the two
+judged-pair files come from Google Drive:
+
+```bash
+bash docs/fetch_model.sh          # 722 MB checkpoint, verified   -> playground
+bash docs/fetch_model.sh --data   # + 1.4 GB of pairs and labels  -> retraining
+```
+
+See [`docs/DOWNLOAD_MODEL.md`](docs/DOWNLOAD_MODEL.md) if that fails — Drive
+serves a virus-scan page instead of the file for anything over ~100 MB, and a
+naive `wget` will save it as `best.pt`.
 
 ```bash
 # score a pair in the browser
