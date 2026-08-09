@@ -64,13 +64,46 @@ trail.
 
 Recommended set: **Tier 1 + Tier 2 = 2.2 GB**. Add Tier 3 for the full 3.6 GB.
 
-There is no Drive/rclone client on this machine, so this cannot be scripted
-end to end here. Install and authenticate once:
+Authentication is interactive and this box has no browser, so it cannot be
+scripted end to end. Install rclone from the official script, not from apt —
+Ubuntu ships v1.53 (2020), old enough that Google's OAuth flow may reject it:
 
 ```bash
-# rclone is the least painful Drive client
 curl https://rclone.org/install.sh | sudo bash
-rclone config          # interactive: new remote, name it "gdrive", type "drive"
+rclone version          # want 1.6x or newer
+```
+
+Then create the remote. The answers that matter:
+
+```
+rclone config
+  n) New remote
+  name>    gdrive
+  Storage> drive                    # "Google Drive" in the list
+  client_id>                        # blank (rclone's shared one, rate-limited)
+  client_secret>                    # blank
+  scope>   3                        # drive.file -- rclone only sees files it created
+  root_folder_id>                   # blank
+  service_account_file>             # blank
+  Edit advanced config?  n
+  Use auto config?       n          # <-- CRITICAL: headless, no browser here
+```
+
+Answering `n` to *Use auto config* makes rclone print a command to run **on a
+machine that has a browser**:
+
+```bash
+rclone authorize "drive"            # run this on your laptop
+```
+
+That opens Google's consent screen and prints a JSON token. Paste it back into
+the waiting prompt on this box, answer `n` to "team drive", `y` to confirm.
+
+Verify before uploading:
+
+```bash
+rclone listremotes                  # expect: gdrive:
+rclone lsd gdrive:                  # lists your Drive folders
 ```
 
 Then, from the repo root:
