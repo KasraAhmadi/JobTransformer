@@ -1,0 +1,34 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[template] '[CLS]AAA[SEP]BBB[SEP]' OK
+[data] train 1,326,844 | val 87,028 | test 87,641
+[targets] head bias init [2.022, 3.052, 2.306, 1.87]
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 3372.75it/s]
+[model] attn=entmax15 center=True lambda_entropy=0.1
+[model] trainable 16.53 M / 156.10 M
+[opt] groups [8, 5, 10, 16] lrs [1e-05, 1e-05, 0.001, 0.001] wd [0.01, 0.0, 0.0, 0.01]
+[plan] 82,928 micro/epoch, 20,732 steps/epoch, 41,464 total, warmup 2,073
+[log] run_id=20260806T215543
+[step  5,000] val 0.6410 test 0.6450 | entropy r=0.185 j=0.128 | 121 min
+[step 10,000] val 0.5988 test 0.6081 | entropy r=0.182 j=0.118 | 242 min
+[step 15,000] val 0.5837 test 0.5916 | entropy r=0.185 j=0.129 | 364 min
+[step 20,000] val 0.5481 test 0.5623 | entropy r=0.181 j=0.120 | 485 min
+[step 20,732] val 0.5503 test 0.5723 | entropy r=0.174 j=0.114 | 507 min
+[step 25,000] val 0.5308 test 0.5432 | entropy r=0.173 j=0.112 | 611 min
+[step 30,000] val 0.5149 test 0.5307 | entropy r=0.181 j=0.109 | 732 min
+[step 35,000] val 0.5119 test 0.5275 | entropy r=0.183 j=0.113 | 853 min
+[step 40,000] val 0.5089 test 0.5229 | entropy r=0.183 j=0.112 | 974 min
+[step 41,464] val 0.5083 test 0.5227 | entropy r=0.183 j=0.113 | 1013 min
+
+[done] best val MSE 0.5083 @ step 41,464 (16.89 h)
+
+====================================================================================================
+MSE             requirement_coverage         seniority_fit      domain_alignment   ats_keyword_overlap      mean
+train                         0.3742                0.8031                0.5794                0.3332    0.5224
+validation                    0.3646                0.7870                0.5639                0.3283    0.5109
+test                          0.3692                0.8025                0.5621                0.3333    0.5168
+baseline                      1.2100                1.4553                2.2491                1.0198
+
+attention entropy (1.0 = uniform = Phase 3 collapse): resume 0.1822  jd 0.1116
+
+wrote /home/kasra_research/JobTransformer/training/phase4/runs/phase4_seed42/results.json

@@ -1,21 +1,47 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
+# ---------------------------------------------------------------------------
+# Large artifacts. Nothing over a few MB is tracked: no Git LFS, no quota, no
+# surprise bandwidth bill. Everything below is either re-downloadable, or
+# regenerable from the pipeline, or listed in docs/LARGE_FILES.md with a
+# checksum so it can be fetched from external storage.
+# ---------------------------------------------------------------------------
 
-# Virtualenvs (rebuild via each subproject's requirements.txt)
+# Model weights produced by this repo (722 MB each). See docs/LARGE_FILES.md.
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+
+# Judge corpora, indexes, generated pairs and the Qwen3.5-9B HF cache (~25 GB).
+llm_judge/data_store/
+
+# Training matrices built by training/data/prepare_data.py (~11 GB, ~50 min to
+# rebuild from the two pair files).
+training/data/processed/
+
+# Sweep outputs: regenerable by re-running playground/tuning/*.py.
+playground/tuning/*_results.json
+playground/tuning/validate_raw.json
+
+# ---------------------------------------------------------------------------
+# Environments and caches
+# ---------------------------------------------------------------------------
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 
-# OS
+# ---------------------------------------------------------------------------
+# Runtime noise
+# ---------------------------------------------------------------------------
+logs/
+*.log
+nohup.out
+
+# ...but the console transcripts of the actual runs ARE the evidence for the
+# numbers in the docs, and they are a few KB each.
+!training/**/train.console.log
+!training/data/prepare_data.console.log
+.train.pid
 .DS_Store
-
-# Service-specific runtime/build artifacts
-/resume-service/logs/
-/resume-service/scratch/
-/resume-service/pdf-pipeline/node_modules/
-/resume-service/pdf-pipeline/work/
-/resume-service/pdf-pipeline/output/
-
-# Training run logs (the outputs/ checkpoints themselves ARE tracked, via Git LFS)
-/training/logs/

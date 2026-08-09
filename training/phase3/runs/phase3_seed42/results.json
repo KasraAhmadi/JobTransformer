@@ -1,0 +1,114 @@
+{
+  "best_step": 40000,
+  "best_val_mse": 0.5849640224427695,
+  "trainable_params": 16526340,
+  "config": {
+    "run_name": "phase3_seed42",
+    "seed": 42,
+    "data_dir": "/home/kasra_research/JobTransformer/training/data/processed",
+    "out_dir": "/home/kasra_research/JobTransformer/training/phase3/runs",
+    "train_file": "train_aug.arrow",
+    "_note_train_file": "augment.py writes train_aug.parquet (the deliverable) AND train_aug.arrow (uncompressed Feather). Training reads the .arrow because it is memory-mapped: 1.33M augmented rows hold ~8.3 GB of text, which does not fit in this box's 15 GB RAM if decompressed into a pandas frame, and would be copied again by every DataLoader worker.",
+    "encoder": "Alibaba-NLP/gte-reranker-modernbert-base",
+    "max_len": 4096,
+    "_note_max_len": "Phase 1 measured n_tok_pair p50=946 p90=2322 p95=3024 p99=4598. Cost measured on this L4 under length bucketing (forward only, 663k rows): 1024 -> 2.38 h/epoch (52.4% of pairs intact), 2048 -> 3.82 h (82.2%), 4096 -> 4.73 h (97.7%), 8192 -> 5.11 h (99.9%). 2048 is the default here as the balance point; 4096 is the better accuracy choice if you can afford roughly 25% more wall clock. Change this one line.",
+    "aspects": [
+      "requirement_coverage",
+      "seniority_fit",
+      "domain_alignment",
+      "ats_keyword_overlap"
+    ],
+    "missing_policy": "mask",
+    "ack_high_imputation": false,
+    "_note_imputation": "Spec 4.1 requires telling you before training if any aspect exceeds ~5% imputed. seniority_fit is 34.09% null in this corpus -- about 7x that bar. The script REFUSES to start until ack_high_imputation is set true, so this cannot be missed by accident. Set missing_policy to 'mask' to exclude missing entries from the loss instead of imputing them.",
+    "n_train_layers": 2,
+    "a_dim": 128,
+    "hidden": 512,
+    "dropout": 0.1,
+    "use_rel_logit": true,
+    "epochs": 2,
+    "batch_size": 16,
+    "grad_accum": 4,
+    "lr_encoder": 1e-05,
+    "lr_new": 0.001,
+    "weight_decay": 0.01,
+    "warmup_frac": 0.05,
+    "grad_clip": 1.0,
+    "gradient_checkpointing": false,
+    "eval_every": 10000,
+    "eval_subset": 8000,
+    "_note_eval_subset": "A full val+test pass is 174,669 sequences, ~58 min on this GPU. At eval_every=1000 over ~41k optimizer steps that would be ~40 h of evaluation alone. So the curve series use a FIXED seed-42 subset of this size from each split, and the final section-7 table is computed on the FULL val and test at the selected checkpoint. Set to 0 to always use the full splits.",
+    "num_workers": 3,
+    "log_every": 50,
+    "ema_decay": 0.98
+  },
+  "baseline_mse_train_variance": [
+    1.2100132703781128,
+    1.4552793502807617,
+    2.249096155166626,
+    1.0197547674179077
+  ],
+  "train": {
+    "mse": 0.6248000562748233,
+    "mse_per_aspect": [
+      0.446084098815918,
+      0.8951288215958753,
+      0.7760967788696289,
+      0.3818905258178711
+    ],
+    "mae_per_aspect": [
+      0.4921904296875,
+      0.758906549329502,
+      0.6315537109375,
+      0.4464580078125
+    ],
+    "n": [
+      8000.0,
+      5220.0,
+      8000.0,
+      8000.0
+    ]
+  },
+  "validation": {
+    "mse": 0.5919446778663943,
+    "mse_per_aspect": [
+      0.41423859289202364,
+      0.8654292212377553,
+      0.7204014740923,
+      0.36770942324349815
+    ],
+    "mae_per_aspect": [
+      0.4748054325906605,
+      0.7471126619889271,
+      0.6096529277933539,
+      0.4362508510192122
+    ],
+    "n": [
+      87028.0,
+      57257.0,
+      87028.0,
+      87028.0
+    ]
+  },
+  "test": {
+    "mse": 0.6000078966587779,
+    "mse_per_aspect": [
+      0.4196611971285022,
+      0.8811029084628929,
+      0.7248332072511635,
+      0.37443427379255284
+    ],
+    "mae_per_aspect": [
+      0.47831833131753404,
+      0.7563075348084235,
+      0.6121176340126196,
+      0.44169039034241964
+    ],
+    "n": [
+      87641.0,
+      57601.0,
+      87641.0,
+      87641.0
+    ]
+  }
+}

@@ -1,7 +1,26 @@
-# ModernBERT (gte-reranker-modernbert-base) is natively supported from transformers 4.48+
-torch>=2.3.0
-transformers>=4.48.0
-datasets>=2.19.0
-accelerate>=0.30.0
-scikit-learn>=1.3.0
-numpy>=1.26.0
+# Versions are the ones the shipped phase-5 checkpoint was trained with.
+#
+# torch is pinned to the cu121 wheel this box uses; change the index/suffix for
+# a different CUDA. transformers 5.x matters: `reference_compile` is not a valid
+# ModernBERT kwarg there and is set on model.config instead (see phase4/model.py).
+torch==2.5.1
+transformers==5.14.1
+
+# entmax-1.5 is what makes the pooler emit exact zeros, so a highlight is
+# readable. Softmax structurally cannot zero out any of ~500 tokens.
+entmax==1.3
+
+# Arrow/parquet for the 11 GB training matrices; train_aug.arrow is memory-mapped.
+pyarrow==25.0.0
+numpy==2.2.6
+pandas==2.3.3
+
+# eval_strict.py / eval_maxlen.py report Pearson and Spearman.
+scipy==1.15.3
+
+# plot.py loss curves.
+matplotlib==3.10.9
+
+# Only needed for phase3/bench_onnx.py, the CPU-latency dead end.
+onnx==1.22.0
+onnxruntime==1.23.2

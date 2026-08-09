@@ -1,0 +1,185 @@
+====================================================================== 
+1. FIELD PATHS
+ ======================================================================
+--- X: /home/kasra_research/JobTransformer/data/pairs/pairs.full.jsonl.gz
+{
+  "pair_id": "pair:000000001",
+  "resume_sample_index": 0,
+  "jd_sample_index": 19,
+  "resume_id": "resume-score-details:resume:empty_additional_info_0",
+  "jd_id": "resume-score-details:jd:invalid_job_description_mismatch_138",
+  "resume_source": "callmeech/resume-score-details",
+  "jd_source": "callmeech/resume-score-details",
+  "cosine": 0.773316,
+  "band": "high",
+  "anchor": "resume",
+  "fallback": false,
+  "resume_text": "ABDULLAH JAWAID \nGulshan e Iqbal, block 2, Karachi, 75300 | +92 334 3664340 | abdullahjawaid@hotmail.com \nSummary Statement \n\uf0b7 Initiative-taking Electrical Engineer with 10+ years of experience excelling in electrical design, project \nmanagement, and Installation, Testing & Commissioning. Proven record in team engagement, \nequipment procurement, and project execution. Effective communicator with expertise in handling \ncontractors, vendors, and clients. Proficient in progress reporting and adept at ensuring project success \nthrough meticulous diligence and efficient procedures. \nProject Based Experience \n\uf0b7 Testing & Pre-Commissioning Lead | E-House for DS03 Electrical Power Upgrade at CPS4 for \nRumaila Operating Organization (ROO) \u2013 
+
+--- Y: /home/kasra_research/JobTransformer/data/pairs/judge_results_score_only.fast.jsonl.gz
+{
+  "pair_id": "pair:000000001",
+  "resume_id": "resume-score-details:resume:empty_additional_info_0",
+  "jd_id": "resume-score-details:jd:invalid_job_description_mismatch_138",
+  "resume_sample_index": 0,
+  "jd_sample_index": 19,
+  "band": "high",
+  "anchor": "resume",
+  "cosine": 0.773316,
+  "ok": true,
+  "verdict": {
+    "requirement_coverage": 1,
+    "seniority_fit": 1,
+    "domain_alignment": 1,
+    "ats_keyword_overlap": 1,
+    "weighted_score": 1.0
+  },
+  "error": null,
+  "latency_s": 20.702,
+  "prompt_tokens": 3614,
+  "completion_tokens": 54
+} 
+
+  X.pair_id                    -> pair_id                            present=True
+  X.resume_text                -> resume_text                        present=True
+  X.jd_text                    -> jd_text                            present=True
+  X.resume_id                  -> resume_id                          present=True
+  X.jd_id                      -> jd_id                              present=True
+  Y.pair_id                    -> pair_id                            present=True
+  Y.resume_id                  -> resume_id                          present=True
+  Y.jd_id                      -> jd_id                              present=True
+  Y.ok                         -> ok                                 present=True
+  Y.requirement_coverage       -> verdict.requirement_coverage       present=True
+  Y.seniority_fit              -> verdict.seniority_fit              present=True
+  Y.domain_alignment           -> verdict.domain_alignment           present=True
+  Y.ats_keyword_overlap        -> verdict.ats_keyword_overlap        present=True
+  Y.weighted_score             -> verdict.weighted_score             present=True
+
+====================================================================== 
+2. LABELS
+ ======================================================================
+y lines 874,538 | duplicate pair_id 0 (first kept) | ok=false 299
+unique labelled pair_id: 874,538
+
+====================================================================== 
+3. PASS 1: clean + key + stage
+ ======================================================================
+  100,000 lines | kept 99,999 | 182s
+  200,000 lines | kept 199,999 | 374s
+  300,000 lines | kept 299,999 | 519s
+  400,000 lines | kept 399,999 | 674s
+  500,000 lines | kept 499,999 | 868s
+  600,000 lines | kept 599,999 | 1170s
+  700,000 lines | kept 699,999 | 1474s
+  800,000 lines | kept 799,999 | 1801s
+
+X lines 874,538 | duplicate pair_id in X 0 | inner join kept 874,538
+X rows with no label dropped: 0
+native-id vs content-hash mismatches: {'resume': 0, 'jd': 0} (one native id mapping to >1 distinct cleaned text)
+
+cleaning impact (n=1000): mean char reduction 0.33% (6262 -> 6242 chars/pair)
+boilerplate (measured, NOT applied): 196,691/874,538 JDs (22.49%) match; would remove 8,076,471 chars
+
+====================================================================== 
+4. LENGTH AUDIT
+ ======================================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (11212 > 8192). Running this sequence through the model will result in indexing errors
+sample n=19,927
+  n_tok_resume   p50=   308 p90=  1424 p95=  2261 p99=  3754 p99.9=  5294 max= 11212
+  n_tok_jd       p50=   486 p90=  1174 p95=  1393 p99=  1823 p99.9=  2614 max=  5137
+  n_tok_pair     p50=   946 p90=  2322 p95=  3024 p99=  4598 p99.9=  6263 max= 11988
+
+  MAX_LEN = min(8192, next_pow2(p99=4598)) = 8192
+  fraction of pairs exceeding MAX_LEN: 0.010%
+  -> under 1%: 'no truncation' is effectively true at this cap.
+
+====================================================================== 
+5. DEDUP + SPLIT
+ ======================================================================
+staged rows: 874,538
+(resume_key, jd_key) groups: 874,538 | groups with >1 row: 0 | rows in them: 0
+
+after collapsing content duplicates: 874,538 rows (0 removed)
+dropped rows with all 4 targets null (judge ok=false): 299 -> 874,239 rows
+
+=== split (mode=resume_cold, resume cuts=(0.8, 0.9), jd_holdout=5%) ===
+  train      663,422  (75.89% of pairs)
+  val         87,028  ( 9.95% of pairs)
+  test        87,641  (10.02% of pairs)
+  discard     36,148  ( 4.13% of pairs)   <- JDs held out of train only
+  val[strict]  4,554  (both resume AND jd unseen)
+  test[strict]  4,520  (both resume AND jd unseen)
+
+  JD recurrence across splits (the cost of resume-cold):
+    36,649/38,656 val JDs seen in train (94.8%)  -- use the [strict] subsets to quantify its effect
+
+=== diagnostic splits (sizes only, no files) ===
+  JD-cold  (group on jd only, 80/10/10, keeps 100% of pairs): {'train': 697077, 'val': 88909, 'test': 88253}
+  random on pair_id 80/10/10 (leakage yardstick):            {'train': 699271, 'val': 87484, 'test': 87484}
+
+====================================================================== 
+6. LABEL CHECKS
+ ======================================================================
+requirement_coverage     n= 874,239 missing=       0 ( 0.00%) mean=2.0230 std=1.1015 min=1.00 max=5.00 outside[1,5]=0
+                         hist(rounded) {1: 385892, 2: 193165, 3: 168841, 4: 118190, 5: 8151}
+seniority_fit            n= 576,197 missing= 298,042 (34.09%) mean=3.0561 std=1.2086 min=1.00 max=5.00 outside[1,5]=0
+                         hist(rounded) {1: 100333, 2: 60007, 3: 158181, 4: 212005, 5: 45671}
+domain_alignment         n= 874,239 missing=       0 ( 0.00%) mean=2.3084 std=1.5012 min=1.00 max=5.00 outside[1,5]=0
+                         hist(rounded) {1: 419620, 2: 134757, 3: 65630, 4: 147012, 5: 107220}
+ats_keyword_overlap      n= 874,239 missing=       0 ( 0.00%) mean=1.8710 std=1.0148 min=1.00 max=5.00 outside[1,5]=0
+                         hist(rounded) {1: 427160, 2: 221343, 3: 141766, 4: 77520, 5: 6450}
+
+total values clipped into [1,5]: 0
+
+=== 4x4 Spearman between aspects (pairwise-complete) ===
+                          requirement_  seniority_fi  domain_align  ats_keyword_
+requirement_coverage            1.0000        0.7719        0.9251        0.9142
+seniority_fit                   0.7719        1.0000        0.6374        0.5980
+domain_alignment                0.9251        0.6374        1.0000        0.8949
+ats_keyword_overlap             0.9142        0.5980        0.8949        1.0000
+max off-diagonal |rho| = 0.9251 -> distinct enough for separate heads
+
+=== weighted_score ~ 4 sub-scores (OLS) ===
+complete rows: 576,197
+  requirement_coverage     +0.474138
+  seniority_fit            +0.135659
+  domain_alignment         +0.221191
+  ats_keyword_overlap      +0.210874
+  intercept                -0.126186
+  R^2 = 0.988278 -> NOT a clean linear function
+
+=== split balance (per-aspect mean +- std) ===
+aspect                                 train                 val                test
+requirement_coverage          2.0221+-1.101       2.0302+-1.105       2.0217+-1.105 
+seniority_fit                 3.0524+-1.209       3.0783+-1.207       3.0588+-1.206 
+domain_alignment              2.3058+-1.499       2.3141+-1.503       2.3155+-1.515 
+ats_keyword_overlap           1.8699+-1.014       1.8787+-1.021       1.8677+-1.016 
+
+====================================================================== 
+7. ASSERTIONS
+ ======================================================================
+  [PASS] pair_id disjoint train/val
+  [PASS] resume_key disjoint train/val
+  [PASS] pair_id disjoint test/train
+  [PASS] resume_key disjoint test/train
+  [PASS] pair_id disjoint test/val
+  [PASS] resume_key disjoint test/val
+  [PASS] val[strict] jd_key never seen in train
+  [PASS] len(val[strict])=4,554 > 3000
+  [PASS] test[strict] jd_key never seen in train
+  [PASS] len(test[strict])=4,520 > 3000
+  [PASS] all non-null targets within [1,5]
+  [PASS] no row has all 4 targets null
+  [PASS] len(val)=87,028 > 3000
+  [PASS] len(test)=87,641 > 3000
+
+====================================================================== 
+8. WRITING SPLITS
+ ======================================================================
+  train.parquet: 663,422 rows (793.6 MB)
+  val.parquet: 87,028 rows (107.7 MB)
+  test.parquet: 87,641 rows (105.7 MB)
+  split_manifest.json (49,992 resume groups, 50,000 jd groups)
+
+DONE in 34.4 min -> /home/kasra_research/JobTransformer/training/data/processed

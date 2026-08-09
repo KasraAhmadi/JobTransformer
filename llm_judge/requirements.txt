@@ -1,0 +1,9 @@
+# The judge runs entirely off vLLM's dependency tree -- openai, pydantic,
+# jinja2 and pyyaml all arrive with it, so there is nothing else to install.
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#
+# vLLM pins its own torch build (2.11.0+cu12x) and ships prebuilt
+# FlashAttention kernels, so flash-attn is NOT compiled from source.
+vllm==0.25.1

@@ -1,0 +1,109 @@
+{
+  "best_step": 41464,
+  "best_val_mse": 0.5082909028659672,
+  "trainable_params": 16529412,
+  "config": {
+    "run_name": "phase4_seed42",
+    "seed": 42,
+    "data_dir": "/home/kasra_research/JobTransformer/training/data/processed",
+    "out_dir": "/home/kasra_research/JobTransformer/training/phase4/runs",
+    "train_file": "train_aug.arrow",
+    "encoder": "Alibaba-NLP/gte-reranker-modernbert-base",
+    "max_len": 1024,
+    "_note_max_len": "Phase 3 trained at 4096. The measured ablation (maxlen_ablation.json) showed 1024 is slightly BETTER on the strict test subset (Pearson 0.7864 vs 0.7795) while costing ~4x less. No reason to pay for 4096.",
+    "aspects": [
+      "requirement_coverage",
+      "seniority_fit",
+      "domain_alignment",
+      "ats_keyword_overlap"
+    ],
+    "missing_policy": "mask",
+    "attn": "entmax15",
+    "_note_attn": "softmax | entmax15 | sparsemax. entmax-1.5 emits exact zeros so a highlight is readable; softmax structurally cannot zero out any of ~500 tokens. sparsemax is more aggressive and risks dropping evidence.",
+    "center_pooler": true,
+    "_note_center": "THE root-cause fix. ModernBERT tokens have norm ~39 and mean pairwise cosine 0.923; unnormalised they drove tanh to 100% saturation and made every token's energy identical. Centring restored energy std from 0.000 to 0.55-6.86.",
+    "temperature": 1.0,
+    "score_init": 0.05,
+    "_note_score_init": "std of the score layer init. Phase 3 used 0.02, which makes energies start near zero so the map begins uniform and the gradient through a flat map is tiny -- it can never escape mean pooling. Measured at init on a real pair: 0.02 -> entropy 0.844 (340/511 tokens active), 0.05 -> 0.679 (167/511), 0.20 -> 0.370 (20/511). 0.05 starts clearly non-uniform while leaving two thirds of tokens with gradient, so the model learns which tokens matter instead of locking in random ones. This matters more with entmax than softmax: tokens outside entmax's support receive exactly zero gradient and cannot easily return.",
+    "lambda_entropy": 0.1,
+    "_note_lambda": "Penalty on normalised attention entropy (1.0 = uniform, 0.0 = one token). Centring ALLOWS peaked attention; nothing in MSE REWARDS it -- mean pooling is a perfectly good MSE solution, which is how Phase 3 collapsed. This supplies the missing pressure. Watch ent_r/ent_j in the log: if they fall below ~0.2 the model may be over-sparsifying and MSE will show it.",
+    "pooler_weight_decay": 0.0,
+    "_note_pooler_wd": "Weight decay on the scorer shrinks energies toward zero, i.e. toward uniform attention. Excluded for the poolers only.",
+    "n_train_layers": 2,
+    "a_dim": 128,
+    "hidden": 512,
+    "dropout": 0.1,
+    "use_rel_logit": true,
+    "epochs": 2,
+    "batch_size": 16,
+    "grad_accum": 4,
+    "lr_encoder": 1e-05,
+    "lr_new": 0.001,
+    "weight_decay": 0.01,
+    "warmup_frac": 0.05,
+    "grad_clip": 1.0,
+    "gradient_checkpointing": false,
+    "eval_every": 5000,
+    "eval_subset": 8000,
+    "num_workers": 3,
+    "log_every": 50,
+    "ema_decay": 0.98
+  },
+  "baseline_mse_train_variance": [
+    1.2100132703781128,
+    1.4552793502807617,
+    2.249096155166626,
+    1.0197547674179077
+  ],
+  "train": {
+    "mse": 0.5224439923443557,
+    "mse_per_aspect": [
+      0.374185676574707,
+      0.8030763004931454,
+      0.5793512725830078,
+      0.3331627197265625
+    ],
+    "mae_per_aspect": [
+      0.4480966796875,
+      0.7160246048850575,
+      0.530275390625,
+      0.41390234375
+    ],
+    "ent_r": 0.19151598581671714,
+    "ent_j": 0.11127607993781567
+  },
+  "validation": {
+    "mse": 0.5109387450543973,
+    "mse_per_aspect": [
+      0.364566433904758,
+      0.7869973228232465,
+      0.5638570728101246,
+      0.32833415067945987
+    ],
+    "mae_per_aspect": [
+      0.4428990346497679,
+      0.7052696613514505,
+      0.5222242590028496,
+      0.4113788270728961
+    ],
+    "ent_r": 0.1821552532204591,
+    "ent_j": 0.1116348740302355
+  },
+  "test": {
+    "mse": 0.5168148236780008,
+    "mse_per_aspect": [
+      0.36924862618701576,
+      0.8025479730542602,
+      0.5621315187254503,
+      0.3333311767452769
+    ],
+    "mae_per_aspect": [
+      0.4470904385504501,
+      0.7129482344056527,
+      0.5210967184308714,
+      0.4150657939777045
+    ],
+    "ent_r": 0.18055725010066365,
+    "ent_j": 0.11076369341129629
+  }
+}

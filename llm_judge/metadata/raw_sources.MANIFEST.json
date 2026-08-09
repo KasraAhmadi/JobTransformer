@@ -1,0 +1,106 @@
+{
+  "generated_by": "build_pool.py",
+  "length_floors": {
+    "resume": 200,
+    "jd": 120
+  },
+  "totals": {
+    "resumes": 251722,
+    "job_descriptions": 222442
+  },
+  "per_source": {
+    "resume-score-details": {
+      "resume_seen": 1020,
+      "resume_kept": 235,
+      "jd_seen": 1031,
+      "jd_kept": 89,
+      "jd_duplicate": 942,
+      "resume_duplicate": 784,
+      "resume_too_short": 1
+    },
+    "resume-jd-match": {
+      "jd_seen": 8000,
+      "jd_kept": 350,
+      "resume_seen": 8000,
+      "resume_kept": 643,
+      "jd_duplicate": 7627,
+      "resume_duplicate": 7357,
+      "jd_too_short": 23
+    },
+    "job_titles_and_descriptions": {
+      "jd_seen": 289,
+      "jd_kept": 289
+    },
+    "job-descriptions": {
+      "jd_seen": 853,
+      "jd_kept": 845,
+      "jd_too_short": 8
+    },
+    "kaggle-resume-dataset": {
+      "resume_seen": 9544,
+      "resume_kept": 9544,
+      "jd_seen": 9544,
+      "jd_kept": 28,
+      "jd_duplicate": 9516
+    },
+    "kaggle-resume-and-job-description": {
+      "resume_seen": 1200,
+      "resume_kept": 1195,
+      "resume_too_short": 5
+    },
+    "kaggle-resume-classification": {
+      "resume_seen": 2483,
+      "resume_kept": 2481,
+      "resume_duplicate": 2
+    },
+    "linkedin-job-scrape": {
+      "jd_seen": 165691,
+      "jd_kept": 48514,
+      "jd_duplicate": 117136,
+      "jd_too_short": 41
+    },
+    "linkedin-job-postings": {
+      "jd_seen": 33246,
+      "jd_kept": 30434,
+      "jd_duplicate": 2749,
+      "jd_too_short": 63
+    },
+    "lang-uk-job-descriptions": {
+      "jd_seen": 141897,
+      "jd_kept": 141893,
+      "jd_too_short": 4
+    },
+    "lang-uk-candidate-profiles": {
+      "resume_seen": 210250,
+      "resume_kept": 206009,
+      "resume_too_short": 4241
+    },
+    "resume-dataset-32k": {
+      "resume_seen": 32481,
+      "resume_kept": 31615,
+      "resume_too_short": 64,
+      "resume_duplicate": 802
+    }
+  },
+  "by_source_totals": {
+    "resume": {
+      "callmeech/resume-score-details": 235,
+      "facehuggerapoorv/resume-jd-match": 643,
+      "kaggle/saugataroyarghya/resume-dataset": 9544,
+      "kaggle/sayyedfaizan95/resume-and-job-description": 1195,
+      "kaggle/hassnainzaidi/resume-classification-dataset-for-nlp": 2481,
+      "lang-uk/recruitment-dataset-candidate-profiles-english": 206009,
+      "InferencePrince555/Resume-Dataset": 31615
+    },
+    "jd": {
+      "callmeech/resume-score-details": 89,
+      "facehuggerapoorv/resume-jd-match": 350,
+      "NxtGenIntern/job_titles_and_descriptions": 289,
+      "jacob-hugging-face/job-descriptions": 845,
+      "kaggle/saugataroyarghya/resume-dataset": 28,
+      "ryang2/linkedin-job-scrape": 48514,
+      "xanderios/linkedin-job-postings": 30434,
+      "lang-uk/recruitment-dataset-job-descriptions-english": 141893
+    }
+  }
+}

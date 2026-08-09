@@ -1,0 +1,100 @@
+# Large files — what lives outside git, and what you actually need
+
+No Git LFS. Nothing over a few MB is tracked. This page lists every artifact
+that must come from somewhere else, ranked by how badly you need it.
+
+Verify anything you download:
+
+```bash
+sha256sum -c docs/SHA256SUMS.txt      # run from the repo root
+```
+
+## Tier 1 — required to retrain the model (1.4 GB)
+
+These two files, and only these two, are the training input.
+`training/data/config.json` reads exactly them and nothing else.
+
+| file | size | sha256 (first 16) | role |
+| --- | --- | --- | --- |
+| `llm_judge/data_store/pairs/pairs.full.jsonl.gz` | 1.4 GB | `aeecefb09f6ea476` | **X** — 874,538 resume/JD pairs with full text |
+| `llm_judge/data_store/pairs/judge_results_score_only.fast.jsonl.gz` | 37 MB | `f2728ee63a1e006b` | **Y** — the four judge scores per pair |
+
+Both hold 874,538 records, joined on `pair_id`. Without the second file there
+are no labels at all, so it is not optional despite being 40x smaller.
+
+Regenerable? The labels are, in about 30 GPU-hours: `pairs.full.jsonl.gz` →
+`llm_judge/scripts/run_pairs_fast.sh`. The pairs themselves need the raw corpora
+(Tier 4) plus the full build. Keep both.
+
+## Tier 2 — required to run the model without retraining (722 MB)
+
+| file | size | sha256 (first 16) |
+| --- | --- | --- |
+| `training/phase5/runs/phase5_seed42/best.pt` | 722 MB | `60d8764e4fddde3d` |
+
+The shipped checkpoint. `playground/` will not start without it. Every metric
+in the docs comes from this file.
+
+## Tier 3 — history, useful for comparison (1.4 GB)
+
+| file | size | sha256 (first 16) | why keep |
+| --- | --- | --- | --- |
+| `training/phase4/runs/phase4_seed42/best.pt` | 722 MB | `1c2fa3733f0bb8ff` | first repaired pooler; `phase4/faith2.py` compares against phase 3 |
+| `training/phase3/runs/phase3_seed42/best.pt` | 722 MB | `6f697c85217cdb44` | the collapsed-pooler baseline; the null model for every faithfulness test |
+
+Drop these if space is tight. Nothing in the serving path needs them.
+
+## Tier 4 — regenerable, do not upload (~34 GB)
+
+| path | size | how to rebuild |
+| --- | --- | --- |
+| `llm_judge/data_store/hf_models/` | 19 GB | re-download Qwen3.5-9B from the Hub |
+| `training/data/processed/` | 11 GB | `training/data/prepare_data.py` from Tier 1, ~50 min |
+| `llm_judge/data_store/index/` | 2.8 GB | `llm_judge/pipeline/embed_pool.py` |
+| `llm_judge/data_store/raw/` | 1.3 GB | `llm_judge/pipeline/download.sh` + `fetch_hf.sh` |
+| `llm_judge/data_store/{job_descriptions,resumes}.json` | 1.1 GB | `llm_judge/pipeline/build_pool.py` |
+| `llm_judge/data_store/sampled/` | 310 MB | `llm_judge/pipeline/sample_distributed.py` |
+
+`llm_judge/data_store/pairs/pairs.ids.jsonl` (318 MB) also sits here. It is
+written by `generate_pairs.py` and **read by nothing** — an id-only mirror of the
+same 874,538 pairs, kept for provenance. Upload it only if you want the audit
+trail.
+
+## Uploading to external storage
+
+Recommended set: **Tier 1 + Tier 2 = 2.2 GB**. Add Tier 3 for the full 3.6 GB.
+
+There is no Drive/rclone client on this machine, so this cannot be scripted
+end to end here. Install and authenticate once:
+
+```bash
+# rclone is the least painful Drive client
+curl https://rclone.org/install.sh | sudo bash
+rclone config          # interactive: new remote, name it "gdrive", type "drive"
+```
+
+Then, from the repo root:
+
+```bash
+bash docs/upload_large_files.sh gdrive:JobTransformer
+```
+
+Record the resulting share links in the table below so a fresh clone knows
+where to look.
+
+| artifact | link |
+| --- | --- |
+| `pairs.full.jsonl.gz` | _(fill in)_ |
+| `judge_results_score_only.fast.jsonl.gz` | _(fill in)_ |
+| `phase5 best.pt` | _(fill in)_ |
+
+## Restoring into a fresh clone
+
+```bash
+mkdir -p llm_judge/data_store/pairs training/phase5/runs/phase5_seed42
+rclone copy gdrive:JobTransformer/pairs.full.jsonl.gz                  llm_judge/data_store/pairs/
+rclone copy gdrive:JobTransformer/judge_results_score_only.fast.jsonl.gz llm_judge/data_store/pairs/
+rclone copy gdrive:JobTransformer/phase5_best.pt                       training/phase5/runs/phase5_seed42/
+mv training/phase5/runs/phase5_seed42/phase5_best.pt training/phase5/runs/phase5_seed42/best.pt
+sha256sum -c docs/SHA256SUMS.txt
+```

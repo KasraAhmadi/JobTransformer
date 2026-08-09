@@ -1,0 +1,52 @@
+nohup: ignoring input
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[template] '[CLS]AAA[SEP]BBB[SEP]'  ids=[50281, 28183, 50282, 10172, 35, 50282]
+[template] [CLS] A [SEP] B [SEP]: OK
+
+[data] loading...
+[data] train 1,326,844 | val 87,028 | test 87,641
+
+[imputation] missing values in train, imputed to 3.0:
+  requirement_coverage             0  ( 0.00%)
+  seniority_fit              451,926  (34.06%)   <-- EXCEEDS THE 5% BAR
+  domain_alignment                 0  ( 0.00%)
+  ats_keyword_overlap              0  ( 0.00%)
+
+[targets] train mean per aspect (head bias init): [2.022, 3.052, 2.306, 1.87]
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 3597.44it/s]
+
+[model] classifier_pooling=mean (rel_logit uses masked mean)
+[model] trainable 16.53 M / 156.10 M total
+[opt] group sizes: encoder_decay=8 encoder_nodecay=5 new=22
+[opt] lrs: [1e-05, 1e-05, 0.001]
+
+[plan] 82,928 micro-batches/epoch, 20,732 optimizer steps/epoch, 41,464 total, warmup 2,073
+[plan] eval every 10000 steps on 8,000 val / 8,000 test rows
+
+[log] run_id=20260804T170400 -> /home/kasra_research/JobTransformer/training/phase3/runs/phase3_seed42/log.jsonl
+[step 10,000] val 0.6976 | test 0.7037 | 545.2 min
+[step 20,000] val 0.6251 | test 0.6316 | 1092.0 min
+[step 20,732] val 0.6263 | test 0.6408 | 1140.8 min
+[step 30,000] val 0.5949 | test 0.6072 | 1647.9 min
+[step 40,000] val 0.5850 | test 0.5977 | 2193.7 min
+[step 41,464] val 0.5851 | test 0.5971 | 2282.6 min
+
+[done] best val MSE 0.5850 @ step 40,000 (38.04 h)
+
+====================================================================================================
+MSE (clamped to [1,5])  requirement_coverage         seniority_fit      domain_alignment   ats_keyword_overlap      mean
+----------------------------------------------------------------------------------------------------
+train                         0.4461                0.8951                0.7761                0.3819    0.6248
+validation                    0.4142                0.8654                0.7204                0.3677    0.5919
+test                          0.4197                0.8811                0.7248                0.3744    0.6000
+baseline*                     1.2100                1.4553                2.2491                1.0198    1.4835
+----------------------------------------------------------------------------------------------------
+MAE train                     0.4922                0.7589                0.6316                0.4465    0.5823
+MAE validation                0.4748                0.7471                0.6097                0.4363    0.5670
+MAE test                      0.4783                0.7563                0.6121                0.4417    0.5721
+====================================================================================================
+* baseline = variance of the train labels, i.e. the MSE of always predicting
+  the train mean. An aspect that does not clearly beat this has learned nothing.
+
+wrote /home/kasra_research/JobTransformer/training/phase3/runs/phase3_seed42/results.json

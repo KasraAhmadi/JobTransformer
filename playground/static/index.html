@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fit Lens | Phase 5 evaluator</title>
+  <link rel="stylesheet" href="/static/styles.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Fit Lens home">
+      <span class="brand-mark">FL</span>
+      <span><strong>Fit Lens</strong><small>phase 5 evaluator</small></span>
+    </a>
+    <div class="runtime" id="runtime-status"><span class="status-dot"></span><span>Checking runtime</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">MODEL INTERPRETABILITY WORKBENCH</p>
+        <h1>See what drives the match score.</h1>
+        <p class="lede">Evaluate a job description against a resume, then inspect the sentences each scoring head weighted most.</p>
+      </div>
+      <div class="intro-meta"><span class="signal-key attention-key"></span>pooler attention<br>accumulated over sentences</div>
+    </section>
+
+    <section class="workspace">
+      <div class="inputs-column">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / INPUTS</p><h2>Two documents</h2></div>
+          <div class="sample-actions">
+            <label>Fit<select id="fit-sample-select"><option value="">Choose fit case</option></select></label>
+            <label>Unfit<select id="unfit-sample-select"><option value="">Choose unfit case</option></select></label>
+          </div>
+        </div>
+
+        <div class="document-grid">
+          <article class="document-panel">
+            <div class="document-header"><div><span class="doc-index">A</span><span class="doc-title">Job description</span></div><span class="doc-count" id="jd-count">0 chars</span></div>
+            <textarea id="jd-text" placeholder="Paste the role description here..." spellcheck="true"></textarea>
+            <div class="upload-row"><label class="upload-button"><span class="upload-icon">↑</span>Upload PDF<input id="jd-file" type="file" accept="application/pdf"></label><span class="file-name" id="jd-file-name">or paste text above</span></div>
+          </article>
+          <article class="document-panel">
+            <div class="document-header"><div><span class="doc-index resume-index">B</span><span class="doc-title">Resume</span></div><span class="doc-count" id="resume-count">0 chars</span></div>
+            <textarea id="resume-text" placeholder="Paste the candidate resume here..." spellcheck="true"></textarea>
+            <div class="upload-row"><label class="upload-button"><span class="upload-icon">↑</span>Upload PDF<input id="resume-file" type="file" accept="application/pdf"></label><span class="file-name" id="resume-file-name">or paste text above</span></div>
+          </article>
+        </div>
+
+        <div class="action-row"><span class="input-note" id="input-note">Text is kept in this browser session and sent only when you evaluate.</span><button class="primary-button" id="evaluate-button"><span>Evaluate fit</span><span class="button-arrow">→</span></button></div>
+        <div class="error-panel" id="error-panel" role="alert" hidden></div>
+      </div>
+
+      <aside class="results-column">
+        <div class="results-heading"><div><p class="eyebrow">02 / SCORECARD</p><h2>Model output</h2></div><span class="model-badge">4 heads · 1–5</span></div>
+        <div class="average-panel empty-state" id="average-panel"><div class="average-label">AVERAGE FIT SCORE</div><div class="average-value" id="average-score">—</div><div class="average-bar"><span id="average-fill"></span></div><p id="average-caption">Run an evaluation to see the combined score.</p></div>
+        <div class="head-list" id="head-list">
+          <div class="score-empty">Your four head scores will appear here.</div>
+        </div>
+        <div class="runtime-note" id="runtime-note"><span class="status-dot"></span><span>GPU runtime status will appear after evaluation.</span></div>
+      </aside>
+    </section>
+
+    <section class="explain-section" id="explain-section" hidden>
+      <div class="section-heading explanation-heading">
+        <div><p class="eyebrow">03 / SPAN ATTRIBUTION</p><h2>Inspect the evidence</h2><p class="section-subtitle">Pooler attention is accumulated over paragraph- and sentence-sized spans. Pick a head, a ranking, and how much of each document to highlight.</p></div>
+        <div class="explanation-controls">
+          <label>Head<select id="head-select"></select></label>
+          <label>Ranking<select id="strategy-select"><option value="density">Attention per token</option><option value="mass">Total attention</option></select></label>
+          <label>Highlight top <output id="top-output">20%</output><input id="top-range" type="range" min="5" max="50" value="20" step="5"></label>
+          <label>Split order<select id="order-select"><option value="paragraph_first">Paragraph first</option><option value="sentence_first">Sentence first</option></select></label>
+          <label>Resume min words <output id="resume-words-output">30</output><input id="resume-words" type="range" min="6" max="90" value="30" step="1"></label>
+          <label>JD min words <output id="jd-words-output">40</output><input id="jd-words" type="range" min="6" max="120" value="40" step="1"></label>
+        </div>
+      </div>
+      <div class="research-note"><span class="note-mark">i</span><span><strong>Attention per token</strong> (the measured default) divides a span's attention by its length, so a short dense line beats a long diffuse one. <strong>Total attention</strong> does not normalise, so longer spans win on volume — measurably the weaker highlight. Text is split on line breaks first; a paragraph reaching the <em>min words</em> threshold is split again on sentence ends, then bullets, then a balanced word wrap, so no span reaches the threshold. A period only ends a sentence when whitespace follows and it does not close an abbreviation, which keeps URLs, decimals and "B.S." intact. Resume and JD are ranked independently. Attention shows where the pooler looked — it is not proof of causation.</span></div>
+      <div class="token-columns"><article class="token-panel"><div class="token-panel-header"><div><span class="side-kicker">JOB DESCRIPTION</span><h3 id="active-jd-title">Job description</h3></div><span class="token-total" id="jd-token-total"></span></div><div class="token-stream" id="jd-tokens"></div></article><article class="token-panel"><div class="token-panel-header"><div><span class="side-kicker resume-side">RESUME</span><h3 id="active-resume-title">Resume</h3></div><span class="token-total" id="resume-token-total"></span></div><div class="token-stream" id="resume-tokens"></div></article></div>
+      <div class="legend"><span class="legend-label">relative importance</span><span class="legend-gradient"></span><span>low</span><span>high</span><span class="legend-separator"></span><span class="swatch attention-swatch"></span><span>pooler attention</span><span class="swatch truncated-swatch"></span><span>cut off by truncation</span></div>
+    </section>
+
+    <footer><span>Fit Lens / research playground</span><span id="footer-meta">Phase 5 checkpoint · seed 42</span></footer>
+  </main>
+  <script src="/static/app.js?v=6" defer></script>
+</body>
+</html>

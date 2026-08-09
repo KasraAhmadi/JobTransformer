@@ -1,0 +1,9 @@
+# All bulk data and model weights live here: raw corpora (1.3 GB), FAISS indexes
+# (2.8 GB), the generated pairs (1.7 GB) and the Qwen3.5-9B HF cache (19 GB).
+# None of it belongs in git. See README.md for how to obtain or regenerate it.
+data_store/
+
+.venv/
+logs/
+__pycache__/
+*.py[cod]

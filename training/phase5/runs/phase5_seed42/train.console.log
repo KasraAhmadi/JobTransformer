@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[template] '[CLS]AAA[SEP]BBB[SEP]' OK
+[data] train 1,326,844 | val 87,028 | test 87,641
+[targets] head bias init [2.022, 3.052, 2.306, 1.87]
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 3425.70it/s]
+[model] attn=entmax15 center=True lambda_entropy=0.04
+[model] trainable 16.53 M / 156.10 M
+[opt] groups [8, 5, 10, 16] lrs [1e-05, 1e-05, 0.001, 0.001] wd [0.01, 0.0, 0.0, 0.01]
+[plan] 82,928 micro/epoch, 20,732 steps/epoch, 62,196 total, warmup 3,109
+[log] run_id=20260807T181356
+[step  5,000] val 0.6672 test 0.6783 | entropy r=0.291 j=0.248 | 121 min
+[step 10,000] val 0.5847 test 0.5962 | entropy r=0.327 j=0.247 | 242 min
+[step 15,000] val 0.5563 test 0.5656 | entropy r=0.333 j=0.265 | 364 min
+[step 20,000] val 0.5328 test 0.5368 | entropy r=0.359 j=0.286 | 484 min
+[step 20,732] val 0.5147 test 0.5292 | entropy r=0.368 j=0.268 | 506 min
+[step 25,000] val 0.5120 test 0.5134 | entropy r=0.371 j=0.285 | 611 min
+[step 30,000] val 0.4962 test 0.5047 | entropy r=0.375 j=0.294 | 731 min
+[step 35,000] val 0.4827 test 0.4856 | entropy r=0.376 j=0.304 | 852 min
+[step 40,000] val 0.4640 test 0.4752 | entropy r=0.379 j=0.301 | 974 min
+[step 41,464] val 0.4614 test 0.4710 | entropy r=0.390 j=0.311 | 1013 min
+[step 45,000] val 0.4609 test 0.4707 | entropy r=0.385 j=0.310 | 1100 min
+[step 50,000] val 0.4530 test 0.4620 | entropy r=0.397 j=0.320 | 1221 min
+[step 55,000] val 0.4498 test 0.4617 | entropy r=0.392 j=0.317 | 1342 min
+[step 60,000] val 0.4485 test 0.4599 | entropy r=0.392 j=0.318 | 1463 min
+[step 62,196] val 0.4485 test 0.4599 | entropy r=0.392 j=0.318 | 1519 min
+
+[done] best val MSE 0.4485 @ step 60,000 (25.31 h)
+
+====================================================================================================
+MSE             requirement_coverage         seniority_fit      domain_alignment   ats_keyword_overlap      mean
+train                         0.3075                0.6896                0.5295                0.2804    0.4518
+validation                    0.3047                0.6926                0.5205                0.2831    0.4502
+test                          0.3078                0.7040                0.5230                0.2891    0.4560
+baseline                      1.2100                1.4553                2.2491                1.0198
+
+attention entropy (1.0 = uniform = Phase 3 collapse): resume 0.3929  jd 0.3174
+
+wrote /home/kasra_research/JobTransformer/training/phase5/runs/phase5_seed42/results.json

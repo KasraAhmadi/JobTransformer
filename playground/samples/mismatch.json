@@ -1,0 +1,9 @@
+{
+  "id": "mismatch",
+  "category": "unfit",
+  "position": "Senior Machine Learning Engineer",
+  "label": "Role mismatch",
+  "description": "Experienced visual designer against the NLP platform role",
+  "jd": "Senior Machine Learning Engineer - NLP Platform\n\nWe are hiring a senior engineer to build and operate production NLP systems. You will design retrieval and ranking models, fine-tune transformer encoders, and ship reliable Python services on AWS.\n\nRequirements\n- 5+ years building machine learning systems in Python and PyTorch\n- Experience with transformers, embeddings, ranking, and evaluation\n- Production experience with Docker, Kubernetes, AWS, and monitoring\n- Strong SQL and data pipeline fundamentals\n- Ability to mentor engineers and communicate technical tradeoffs",
+  "resume": "Jordan Lee\nLead Brand and Visual Designer\n\nSummary\nCreative director with 9 years of experience shaping visual identities and digital campaigns for consumer brands.\n\nExperience\nLead Designer, Bright House Studio | 2019 - Present\n- Led brand systems, campaign concepts, and visual direction for global product launches.\n- Partnered with marketing teams to create web, print, and social assets.\n- Directed a team of four designers and managed agency relationships.\n\nDesigner, Canvas Works | 2015 - 2019\n- Created editorial layouts, art direction, and motion graphics for retail clients.\n\nSkills\nFigma, Adobe Creative Cloud, art direction, typography, brand strategy, motion design, stakeholder presentations"
+}

@@ -1,0 +1,102 @@
+{
+  "max_len": 1500,
+  "torch": "2.5.1+cu121",
+  "threads": 2,
+  "gpu": "NVIDIA L4",
+  "truncated_pct": 50.390625,
+  "rows": [
+    {
+      "device": "gpu",
+      "batch": 1,
+      "tokenize_ms": 6.713421448754768,
+      "forward_ms": 27.878087611558538,
+      "total_ms": 34.59150906031331,
+      "per_pair_ms": 34.59150906031331,
+      "pairs_per_s": 28.90882841382875,
+      "peak_gb": 0.380370432
+    },
+    {
+      "device": "gpu",
+      "batch": 4,
+      "tokenize_ms": 25.24137816702326,
+      "forward_ms": 95.39852579279493,
+      "total_ms": 120.63990395981818,
+      "per_pair_ms": 30.159975989954546,
+      "pairs_per_s": 33.156525069286275,
+      "peak_gb": 0.520553984
+    },
+    {
+      "device": "gpu",
+      "batch": 8,
+      "tokenize_ms": 45.07207313242058,
+      "forward_ms": 245.65801387652755,
+      "total_ms": 290.73008700894815,
+      "per_pair_ms": 36.34126087611852,
+      "pairs_per_s": 27.516931881060437,
+      "peak_gb": 0.708951552
+    },
+    {
+      "device": "gpu",
+      "batch": 16,
+      "tokenize_ms": 97.95794619712979,
+      "forward_ms": 530.8676840737462,
+      "total_ms": 628.825630270876,
+      "per_pair_ms": 39.30160189192975,
+      "pairs_per_s": 25.444255497518068,
+      "peak_gb": 1.069977088
+    },
+    {
+      "device": "gpu",
+      "batch": 32,
+      "tokenize_ms": 189.66478297952563,
+      "forward_ms": 1085.6371130949508,
+      "total_ms": 1275.3018960744764,
+      "per_pair_ms": 39.85318425232739,
+      "pairs_per_s": 25.09209787776496,
+      "peak_gb": 1.804470784
+    },
+    {
+      "device": "cpu",
+      "batch": 1,
+      "tokenize_ms": 3.6631162802223116,
+      "forward_ms": 3359.3845074647106,
+      "total_ms": 3363.047623744933,
+      "per_pair_ms": 3363.047623744933,
+      "pairs_per_s": 0.29734934258422624
+    },
+    {
+      "device": "cpu",
+      "batch": 4,
+      "tokenize_ms": 26.01384327863343,
+      "forward_ms": 14999.062019429402,
+      "total_ms": 15025.075862708036,
+      "per_pair_ms": 3756.268965677009,
+      "pairs_per_s": 0.266221617551225
+    },
+    {
+      "device": "cpu",
+      "batch": 8,
+      "tokenize_ms": 49.17071029194631,
+      "forward_ms": 34123.00269820844,
+      "total_ms": 34172.173408500385,
+      "per_pair_ms": 4271.521676062548,
+      "pairs_per_s": 0.23410860949248216
+    },
+    {
+      "device": "cuda_dynamic_bs1",
+      "batch": 1,
+      "tokenize_ms": 6.3461434716979666,
+      "forward_ms": 27.330942172557116,
+      "total_ms": 33.67708564425508,
+      "per_pair_ms": 33.67708564425508
+    },
+    {
+      "device": "cpu_dynamic_bs1",
+      "batch": 1,
+      "tokenize_ms": 2.820593537762761,
+      "forward_ms": 878.8792720006313,
+      "total_ms": 881.6998655383941,
+      "per_pair_ms": 881.6998655383941
+    }
+  ]
+}

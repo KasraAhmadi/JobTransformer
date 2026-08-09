@@ -1,0 +1,98 @@
+{
+  "created_by": "generate_pairs.py",
+  "resume_count": 50000,
+  "jd_count": 50000,
+  "pair_count": 874538,
+  "outputs": {
+    "ids_jsonl": "/home/kasra_research/JobTransformer/data/pairs/pairs.ids.jsonl",
+    "full_text_jsonl_gz": "/home/kasra_research/JobTransformer/data/pairs/pairs.full.jsonl.gz"
+  },
+  "bands": {
+    "high": {
+      "min_inclusive": 0.6,
+      "max_exclusive": 1.0,
+      "per_resume": 5
+    },
+    "mid": {
+      "min_inclusive": 0.5,
+      "max_exclusive": 0.6,
+      "per_resume": 5
+    },
+    "hard_low": {
+      "min_inclusive": 0.4,
+      "max_exclusive": 0.5,
+      "per_resume": 3
+    },
+    "random": {
+      "method": "uniform JD sample, no score filter",
+      "per_resume": 2
+    },
+    "jd_anchor": {
+      "method": "top resumes per JD",
+      "per_jd": 3
+    }
+  },
+  "pair_counts": {
+    "resume:high": 250000,
+    "resume:mid": 249966,
+    "resume:hard_low": 150000,
+    "resume:random": 100000,
+    "jd:top_resume_for_jd": 124572
+  },
+  "fallback_counts": {
+    "resume:high_candidates_below_band": 194,
+    "resume:high": 194,
+    "resume:mid_underfilled": 34
+  },
+  "coverage": {
+    "resumes_with_at_least_one_pair": 50000,
+    "jds_with_at_least_one_pair": 50000,
+    "min_pairs_per_resume": 10,
+    "median_pairs_per_resume": 15.0,
+    "min_pairs_per_jd": 3,
+    "median_pairs_per_jd": 14.0
+  },
+  "score_summaries": {
+    "resume_high": {
+      "n_sampled": 100000,
+      "min": 0.4701,
+      "p10": 0.685,
+      "p50": 0.7319,
+      "p90": 0.7899,
+      "max": 1.0
+    },
+    "resume_mid": {
+      "n_sampled": 100000,
+      "min": 0.5,
+      "p10": 0.5065,
+      "p50": 0.5359,
+      "p90": 0.5808,
+      "max": 0.6
+    },
+    "resume_hard_low": {
+      "n_sampled": 100000,
+      "min": 0.4,
+      "p10": 0.4196,
+      "p50": 0.4643,
+      "p90": 0.4936,
+      "max": 0.5
+    },
+    "resume_random": {
+      "n_sampled": 100000,
+      "min": 0.2302,
+      "p10": 0.4209,
+      "p50": 0.5043,
+      "p90": 0.587,
+      "max": 0.8037
+    },
+    "jd_anchor_top": {
+      "n_sampled": 100000,
+      "min": 0.5451,
+      "p10": 0.6631,
+      "p50": 0.7191,
+      "p90": 0.7746,
+      "max": 0.8654
+    }
+  },
+  "elapsed_minutes": 5.44
+}

@@ -1,0 +1,60 @@
+{
+  "_comment": "Phase 1 config. Field paths in json_paths were CONFIRMED against real records (spec 1), not assumed.",
+  "inputs": {
+    "X": "/home/kasra_research/JobTransformer/llm_judge/data_store/pairs/pairs.full.jsonl.gz",
+    "Y": "/home/kasra_research/JobTransformer/llm_judge/data_store/pairs/judge_results_score_only.fast.jsonl.gz"
+  },
+  "out_dir": "/home/kasra_research/JobTransformer/training/data/processed",
+  "json_paths": {
+    "X.pair_id": "pair_id",
+    "X.resume_text": "resume_text",
+    "X.jd_text": "jd_text",
+    "X.resume_id": "resume_id",
+    "X.jd_id": "jd_id",
+    "Y.pair_id": "pair_id",
+    "Y.resume_id": "resume_id",
+    "Y.jd_id": "jd_id",
+    "Y.ok": "ok",
+    "Y.requirement_coverage": "verdict.requirement_coverage",
+    "Y.seniority_fit": "verdict.seniority_fit",
+    "Y.domain_alignment": "verdict.domain_alignment",
+    "Y.ats_keyword_overlap": "verdict.ats_keyword_overlap",
+    "Y.weighted_score": "verdict.weighted_score"
+  },
+  "targets": [
+    "requirement_coverage",
+    "seniority_fit",
+    "domain_alignment",
+    "ats_keyword_overlap"
+  ],
+  "cleaning": {
+    "lowercase": false,
+    "strip_boilerplate": false,
+    "_note": "Both default false per spec 2.1/2.2. Lowercasing is used for KEYS ONLY. Boilerplate impact is measured and reported, not applied."
+  },
+  "grouping": {
+    "use_native_ids": true,
+    "_note": "Both files carry resume_id and jd_id, so spec 1 says group on them and keep the sha1 hashes as a cross-check. Hashes are still computed and written to parquet."
+  },
+  "split": {
+    "mode": "resume_cold",
+    "salt_resume": "resume-v1",
+    "salt_jd": "jd-v1",
+    "cuts": [
+      0.8,
+      0.9
+    ],
+    "jd_holdout_frac": 0.05,
+    "salt_holdout": "holdout-v1",
+    "_note_mode": "resume_cold groups on resume_id ONLY and discards nothing: every JD associated with a resume follows that resume into its bucket. JDs therefore recur across splits, which is fine within a bucket (more contrast per resume) but means val/test JDs were seen in training.",
+    "_note_holdout": "jd_holdout_frac carves a small set of JDs out of TRAIN ONLY so that val/test pairs using those JDs form a genuine double-cold (both-unseen) eval subset. Costs ~5% of train pairs. Set to 0.0 for a pure resume-cold split with zero holdout.",
+    "_note_alternative": "mode='double_cold' reproduces the earlier spec-4.2 behaviour (both axes partitioned, mixed pairs discarded, ~34-46% loss)."
+  },
+  "length_audit": {
+    "tokenizer": "Alibaba-NLP/gte-reranker-modernbert-base",
+    "sample_size": 20000,
+    "max_len_cap": 8192
+  },
+  "seed": 42,
+  "parquet_chunk_rows": 50000
+}

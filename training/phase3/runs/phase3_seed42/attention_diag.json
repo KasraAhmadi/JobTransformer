@@ -1,0 +1,42 @@
+{
+  "resume|requirement_coverage": {
+    "entropy_ratio": 0.9999957707978058,
+    "max_over_uniform": 1.065446063032141,
+    "energy_std": 0.0032163510718561383
+  },
+  "resume|seniority_fit": {
+    "entropy_ratio": 0.9999992712200257,
+    "max_over_uniform": 1.0001759846345522,
+    "energy_std": 0.001545059161017548
+  },
+  "resume|domain_alignment": {
+    "entropy_ratio": 0.9999936273980612,
+    "max_over_uniform": 1.0783946786541492,
+    "energy_std": 0.0035761344358462566
+  },
+  "resume|ats_keyword_overlap": {
+    "entropy_ratio": 0.9999890431100786,
+    "max_over_uniform": 1.0619444139010739,
+    "energy_std": 0.005833304923186233
+  },
+  "jd|requirement_coverage": {
+    "entropy_ratio": 0.9993843892214678,
+    "max_over_uniform": 1.0998249064432457,
+    "energy_std": 0.07979281092411838
+  },
+  "jd|seniority_fit": {
+    "entropy_ratio": 0.9988688704871468,
+    "max_over_uniform": 1.0781978776794858,
+    "energy_std": 0.10737920398969436
+  },
+  "jd|domain_alignment": {
+    "entropy_ratio": 0.9995222151867773,
+    "max_over_uniform": 1.110080537328031,
+    "energy_std": 0.07152183441212401
+  },
+  "jd|ats_keyword_overlap": {
+    "entropy_ratio": 0.9995602164915598,
+    "max_over_uniform": 1.1006321287131868,
+    "energy_std": 0.06842736936232541
+  }
+}
